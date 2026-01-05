@@ -1,0 +1,1241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SPanel - Official Site</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* PURPLE THEME CORE */
+            --primary: #9933FF;
+            --secondary: #4D1A80;
+            --accent: #C792FF;
+            --bg-dark: #0A010F;
+            --glass: rgba(25, 0, 40, 0.85);
+            --modal-bg: rgba(15, 0, 20, 0.95);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- GLOBAL PURPLE SCROLLBAR --- */
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #14001f;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+            box-shadow: 0 0 5px var(--primary);
+        }
+
+        /* --- UTILS --- */
+
+        .font-mono {
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .font-cyber {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .text-neon {
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        /* --- BACKGROUNDS --- */
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(153, 51, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(153, 51, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* --- UI ELEMENTS --- */
+
+        .nav-link {
+            position: relative;
+            padding: 5px 10px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+            text-shadow: 0 0 8px var(--primary);
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 10vw, 8rem);
+            line-height: 0.9;
+            background: linear-gradient(to bottom, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(153, 51, 255, 0.5));
+        }
+
+        .feature-card {
+            background: rgba(10, 0, 15, 0.6);
+            border: 1px solid #2e0f4d;
+            transition: all 0.4s ease;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 90% 100%, 0 100%);
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 30px rgba(153, 51, 255, 0.15);
+            background: rgba(30, 0, 40, 0.8);
+        }
+
+        .feature-icon-box {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(153, 51, 255, 0.1);
+            clip-path: polygon(20% 0, 100% 0, 100% 80%, 80% 100%, 0 100%, 0 20%);
+            margin-bottom: 1rem;
+        }
+
+        /* --- UNIVERSAL MODAL SYSTEM --- */
+
+        #universal-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        #universal-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--modal-bg);
+            border: 2px solid var(--primary);
+            width: 90%;
+            max-width: 700px;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 0 50px rgba(153, 51, 255, 0.3);
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 95% 100%, 0 100%, 0 15%);
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        #universal-modal.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            color: #888;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: 0.3s;
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            color: var(--primary);
+            transform: rotate(90deg);
+        }
+
+        .modal-list-item {
+            border-bottom: 1px solid var(--secondary);
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .modal-tag {
+            background: rgba(153, 51, 255, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            font-family: monospace;
+        }
+
+        .modal-tag.ON,
+        .modal-tag.ACTIVE,
+        .modal-tag.RUNNING,
+        .modal-tag.STABLE {
+            background: rgba(0, 255, 0, 0.1);
+            border-color: #00ff00;
+            color: #00ff00;
+        }
+
+        .stat-bar {
+            height: 4px;
+            background: var(--secondary);
+            width: 100%;
+            margin-top: 5px;
+            position: relative;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 1s ease;
+            box-shadow: 0 0 5px var(--primary);
+        }
+
+        /* --- WELCOME SCREEN --- */
+
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease-out, visibility 0.8s ease-out;
+        }
+
+        #welcome-screen.hidden-screen {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* --- REALTIME USER WIDGET --- */
+
+        #live-user-widget {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(10, 0, 15, 0.9);
+            border: 1px solid var(--secondary);
+            padding: 10px 15px;
+            border-radius: 5px;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            backdrop-filter: blur(5px);
+            border-left: 3px solid var(--primary);
+            transition: 0.3s;
+        }
+
+        #live-user-widget:hover {
+            box-shadow: 0 0 15px rgba(153, 51, 255, 0.2);
+            border-color: var(--primary);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+            box-shadow: 0 0 5px var(--primary);
+            animation: pulse-purple 2s infinite;
+        }
+
+        @keyframes pulse-purple {
+            0% {
+                opacity: 0.5;
+                transform: scale(0.9);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+            100% {
+                opacity: 0.5;
+                transform: scale(0.9);
+            }
+        }
+        
+        #volume-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 45px;
+            height: 45px;
+            background: rgba(10, 0, 15, 0.9);
+            border: 1px solid var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        #volume-control.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #volume-control:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(153, 51, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        #volume-control i {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        /* --- MOBILE ADAPTATIONS --- */
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 3.5rem;
+                line-height: 1.1;
+            }
+            #live-user-widget {
+                bottom: 15px;
+                left: 15px;
+                font-size: 0.7rem;
+                padding: 8px 12px;
+            }
+             #volume-control {
+                bottom: 15px;
+                right: 15px;
+                width: 40px;
+                height: 40px;
+            }
+            .modal-content {
+                width: 100% !important;
+                height: 100% !important;
+                max-width: none !important;
+                padding: 20px !important;
+                clip-path: none !important;
+                border: none !important;
+                border-top: 2px solid var(--primary) !important;
+                border-bottom: 2px solid var(--primary) !important;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+            #universal-modal {
+                align-items: flex-end;
+            }
+            #u-modal-icon {
+                display: none !important;
+            }
+            .installer-nav {
+                padding: 0 1rem;
+            }
+            .installer-tab {
+                padding: 0.5rem 0.8rem;
+                font-size: 0.75rem;
+            }
+            .installer-tab i {
+                display: none;
+            }
+            .cyber-card {
+                margin: 0;
+                width: 100%;
+                height: 100%;
+                border: none;
+                clip-path: none;
+                padding: 1rem;
+            }
+            ::-webkit-scrollbar {
+                width: 2px;
+            }
+        }
+
+        /* --- INSTALLER VIEW --- */
+
+        #installer-view {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 50;
+            flex-direction: column;
+        }
+
+        .installer-nav {
+            width: 100%;
+            height: 60px;
+            border-bottom: 1px solid var(--secondary);
+            background: rgba(10, 0, 15, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            box-shadow: 0 5px 20px rgba(153, 51, 255, 0.1);
+        }
+
+        .installer-tab {
+            padding: 0.5rem 1.5rem;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+            color: #666;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .installer-tab:hover {
+            color: white;
+            background: rgba(153, 51, 255, 0.1);
+        }
+
+        .installer-tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+            background: linear-gradient(to top, rgba(153, 51, 255, 0.1), transparent);
+        }
+
+        /* --- LOADING OVERLAY --- */
+
+        #loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .loader-bar {
+            width: 300px;
+            height: 4px;
+            background: var(--secondary);
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loader-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+            animation: loadProgress 2s ease-in-out forwards;
+        }
+
+        @keyframes loadProgress {
+            0% {
+                width: 0%;
+            }
+            100% {
+                width: 100%;
+            }
+        }
+
+        /* --- BUTTONS --- */
+
+        .cyber-btn {
+            background: var(--primary);
+            color: black;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+            transition: 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .cyber-btn:hover {
+            background: white;
+            box-shadow: 0 0 25px var(--primary);
+        }
+
+        .cyber-btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .cyber-btn-outline:hover {
+            background: rgba(153, 51, 255, 0.1);
+            color: white;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        /* --- TERMINAL --- */
+
+        .terminal-window {
+            background: rgba(5, 0, 10, 0.95);
+            border: 1px solid var(--secondary);
+            height: 200px;
+            overflow-y: hidden;
+            border-left: 3px solid var(--primary);
+        }
+
+        .glitch-load {
+            animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+        }
+
+        @keyframes glitch-skew {
+            0% {
+                transform: translate(0)
+            }
+            20% {
+                transform: translate(-2px, 2px)
+            }
+            40% {
+                transform: translate(-2px, -2px)
+            }
+            60% {
+                transform: translate(2px, 2px)
+            }
+            80% {
+                transform: translate(2px, -2px)
+            }
+            100% {
+                transform: translate(0)
+            }
+        }
+
+        .cyber-card {
+            background: var(--glass);
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 30px rgba(153, 51, 255, 0.2), inset 0 0 20px rgba(153, 51, 255, 0.1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 95% 100%, 0 100%, 0 15%);
+        }
+    </style>
+</head>
+
+<body>
+    
+    <audio id="background-music" loop>
+        <source src="https://fine.sunproxy.net/file/TnYwWGplQW42SWpDZDMxSktqb2NzQmhNbW5kdmRaQVpoNUhmK0FFREZhNWtxNnlzaXRHWkViOTlnTmhqRm8xejZUM1BiaU10VkdjaWc4WFVRQzFTN0ZrL0FWYmlYcjN3UElsT1VHYTlVbDA9/1KLA_-_AUTOMOTIVO_BIBI_FOGOSA_(SkySound.cc).mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- WELCOME SCREEN -->
+    <div id="welcome-screen">
+        <div class="mb-6 relative text-center">
+            <div class="absolute inset-0 bg-purple-500 blur-[60px] opacity-20 animate-pulse"></div>
+            <h1 class="font-cyber text-5xl md:text-7xl text-white relative z-10" style="text-shadow: 0 0 20px var(--primary);">SPANEL</h1>
+        </div>
+        <div class="border-l-2 border-r-2 border-purple-600 bg-purple-900/10 p-6 md:p-10 max-w-lg w-[90%] backdrop-blur-md relative overflow-hidden group text-center">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent"></div>
+            <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent"></div>
+            <h2 class="text-xl font-mono text-purple-400 mb-4 tracking-widest">SYSTEM ACCESS REQUEST</h2>
+            <p class="text-gray-300 font-mono text-sm mb-6 leading-relaxed">
+                Authorized Personnel Only.<br> 
+                <span class="text-white font-bold">
+New version created by Mazikeen x Nickel</span><br> 
+                Version: <span class="text-white">1.0- Maze</span>
+            </p>
+            <button onclick="enterSystem()" class="cyber-btn w-full py-4 text-xl font-bold tracking-widest hover:scale-105 transition-transform">
+                [ Crossing the line ]
+            </button>
+        </div>
+        <div class="mt-8 text-xs text-gray-600 font-mono">SECURE CONNECTION ESTABLISHED</div>
+    </div>
+
+    <div class="grid-overlay"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="mobile-toast" class="fixed top-5 left-1/2 transform -translate-x-1/2 bg-purple-900/90 text-white px-4 py-2 text-xs font-mono border border-purple-500 rounded z-50 hidden">
+        MOBILE CLIENT DETECTED // UI ADAPTED
+    </div>
+
+    <!-- REAL USER COUNTER -->
+    <div id="live-user-widget">
+        <div class="font-mono text-xs text-gray-400 flex items-center">
+            <span class="live-dot"></span> LIVE USERS: <span id="live-count" class="text-white font-bold ml-1">...</span>
+        </div>
+        <div class="font-mono text-[10px] text-gray-500">TOTAL VISITS: <span id="total-visits" class="text-purple-400">...</span></div>
+    </div>
+    
+    <div id="volume-control">
+        <i class="fas fa-volume-up"></i>
+    </div>
+
+    <div id="loading-overlay">
+        <div class="text-purple-500 font-mono text-xl tracking-widest glitch-load">ESTABLISHING SECURE CONNECTION...</div>
+        <div class="loader-bar">
+            <div class="loader-progress"></div>
+        </div>
+        <div class="text-gray-500 font-mono text-xs mt-2">ENCRYPTING TRAFFIC :: BYPASSING FIREWALL</div>
+    </div>
+
+    <div id="universal-modal" onclick="closeUniversalModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-close" onclick="closeUniversalModal()"><i class="fas fa-times"></i></div>
+            <div class="flex items-start gap-6 h-full flex-col md:flex-row md:h-auto">
+                <div class="w-16 h-16 bg-purple-900/30 flex items-center justify-center border border-purple-500/50 hidden md:flex shrink-0">
+                    <i id="u-modal-icon" class="fas fa-info-circle text-3xl text-purple-500"></i>
+                </div>
+                <div class="flex-1 w-full flex flex-col h-full">
+                    <h2 id="u-modal-title" class="text-xl md:text-2xl font-cyber text-white mb-1 tracking-wider uppercase">TITLE</h2>
+                    <div class="text-xs font-mono text-purple-400 mb-4 tracking-widest uppercase">ID: <span id="u-modal-id">0x00</span></div>
+                    <p id="u-modal-desc" class="text-gray-300 text-sm leading-relaxed mb-6 font-light">Description...</p>
+                    <div id="u-modal-body" class="space-y-4 font-mono text-xs flex-grow overflow-y-auto"></div>
+                    <div class="mt-6 pt-4 border-t border-purple-900/30 flex justify-between items-center shrink-0">
+                        <span class="text-xs text-gray-500">SYSTEM: ONLINE</span>
+                        <button class="text-purple-500 border border-purple-500 px-3 py-1 hover:bg-purple-500 hover:text-black transition text-xs font-bold font-cyber" onclick="closeUniversalModal()">CLOSE TERMINAL</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="landing-view" class="relative z-10 flex flex-col min-h-screen transition-opacity duration-500">
+        <nav class="flex flex-col md:flex-row justify-between items-center p-4 md:p-6 md:px-12 border-b border-purple-900/30 bg-black/40 backdrop-blur-sm gap-4 md:gap-0">
+            <div class="text-2xl font-cyber font-bold tracking-widest text-white">
+                S<span class="text-purple-500">PANEL</span>
+            </div>
+            <div class="flex flex-wrap justify-center gap-4 md:gap-8 font-mono text-xs md:text-sm text-gray-300">
+                <span class="nav-link" onclick="openNavModal('modules')">CORE MODULES</span>
+                <span class="nav-link" onclick="openNavModal('docs')">MANUALS</span>
+                <span class="nav-link" onclick="openNavModal('security')">THREAT SCAN</span>
+                <span class="nav-link text-purple-500 font-bold hidden md:inline">Version created by Mazikeen x Nickel |</span>
+            </div>
+        </nav>
+
+        <main class="flex-grow flex flex-col items-center justify-center text-center px-4 mt-10 md:mt-0">
+            <div class="mb-4 flex items-center gap-3 animate-pulse">
+                <span class="w-2 h-2 bg-purple-500 rounded-full"></span>
+                <span class="font-mono text-xs text-purple-400 tracking-[0.2em]">NETWORK STATUS: SECURE & STABLE</span>
+                <span class="w-2 h-2 bg-purple-500 rounded-full"></span>
+            </div>
+            <h1 class="hero-title font-cyber mb-4">SPANEL<br>IJECTOR</h1>
+            <p class="max-w-2xl text-base md:text-xl text-gray-400 mb-10 font-light px-4">
+               I lowered the <span class="text-white font-bold">level</span> to meet you. Admins watch, legit players complain and still, you never <span class="text-white font-bold">caught up with</span> us.
+            </p>
+            <div class="flex flex-col md:flex-row gap-6 w-full max-w-lg justify-center px-4">
+                <button onclick="triggerInstaller()" class="cyber-btn py-4 px-8 w-full text-lg md:text-xl shadow-lg shadow-purple-900/50">
+                    <i class="fas fa-bolt mr-2"></i> GET FILE
+                </button>
+                <button id="discord-btn" onclick="openDiscord()" class="cyber-btn cyber-btn-outline py-4 px-8 w-full font-cyber clip-path-polygon">
+                    <i class="fab fa-discord mr-2"></i> JOIN THE server
+                </button>
+            </div>
+        </main>
+
+        <section class="max-w-7xl mx-auto w-full px-6 py-16 grid grid-cols-1 md:grid-cols-3 gap-6 pb-24 md:pb-16">
+            <div class="feature-card p-6" onclick="showFeature('guard')">
+                <div class="feature-icon-box"><i class="fas fa-shield-alt text-2xl text-purple-500"></i></div>
+                <h3 class="text-xl font-cyber font-bold mb-2">Aegis Sentinel</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Proactive, kernel-integrated defense mechanism that shields critical /proc/ and /sys/ directories from unauthorized intrusion.</p>
+                <div class="mt-4 text-xs text-purple-500 font-mono tracking-wider">[ VIEW DETAILS ]</div>
+            </div>
+            <div class="feature-card p-6" onclick="showFeature('inject')">
+                <div class="feature-icon-box"><i class="fas fa-microchip text-2xl text-purple-500"></i></div>
+                <h3 class="text-xl font-cyber font-bold mb-2">Synapse Injector</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Execute custom scripts on-the-fly and apply core system patches instantly with the high-performance runCode.lua engine.</p>
+                <div class="mt-4 text-xs text-purple-500 font-mono tracking-wider">[ VIEW DETAILS ]</div>
+            </div>
+            <div class="feature-card p-6" onclick="showFeature('bypass')">
+                <div class="feature-icon-box"><i class="fas fa-ghost text-2xl text-purple-500"></i></div>
+                <h3 class="text-xl font-cyber font-bold mb-2">Ghost Protocol</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">Proprietary algorithm designed to transcend standard operational limits. Maximum threshold extended to 2025.</p>
+                <div class="mt-4 text-xs text-purple-500 font-mono tracking-wider">[ VIEW DETAILS ]</div>
+            </div>
+        </section>
+
+        <footer class="text-center py-6 text-xs text-gray-600 font-mono border-t border-purple-900/20 mb-16 md:mb-0">
+            SPanel © 2025 | Version created by Mazikeen x Nickel
+        </footer>
+    </div>
+
+    <!-- INSTALLER UI -->
+    <div id="installer-view">
+        <div class="installer-nav">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-terminal text-purple-500"></i>
+                <span class="font-cyber font-bold tracking-widest text-sm">S_PANEL // ROOT_ACCESS</span>
+            </div>
+            <div class="flex gap-2 md:gap-4">
+                <div class="installer-tab hover:text-white active" onclick="returnToHome()">
+                    <i class="fas fa-home"></i> EXIT
+                </div>
+                <div class="installer-tab" onclick="openNavModal('patches')"><i class="fas fa-code-branch"></i> UPDATES</div>
+                <div class="installer-tab" onclick="openNavModal('settings')"><i class="fas fa-cogs"></i> CONFIG</div>
+                <div class="installer-tab text-purple-500 border-purple-900"><i class="fas fa-power-off"></i> <span class="hidden md:inline">LOG OUT</span></div>
+            </div>
+        </div>
+
+        <div class="flex-grow flex items-center justify-center w-full">
+            <div class="cyber-card w-full max-w-4xl p-6 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 m-4 h-full md:h-auto overflow-y-auto">
+                <div class="flex flex-col justify-between space-y-6">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="inline-block w-3 h-3 bg-purple-600 rounded-full animate-ping"></span>
+                            <span class="text-xs uppercase tracking-widest text-purple-500">Threat Level: Nominal</span>
+                        </div>
+                        <h1 class="font-cyber font-black text-3xl md:text-5xl mb-2 text-white" style="text-shadow: 2px 2px var(--primary);">SPANEL</h1>
+                        <h2 class="text-lg md:text-xl text-purple-400 font-bold mb-4 tracking-wider">New version created by Mazikeen x Nickel</h2>
+                        <p class="text-sm text-gray-400 mb-6 border-l border-purple-900 pl-4 font-mono">
+                           Secure link confirmed. Awaiting payload deployment...
+                        </p>
+                    </div>
+                    <div class="space-y-4 font-mono text-sm">
+                        <div class="flex items-center gap-3 text-gray-300"><i class="fas fa-check text-purple-500"></i> <span>Aegis Sentinel: Engaged</span></div>
+                        <div class="flex items-center gap-3 text-gray-300"><i class="fas fa-check text-purple-500"></i> <span>Synapse Injector: Primed</span></div>
+                        <div class="flex items-center gap-3 text-gray-300"><i class="fas fa-check text-purple-500"></i> <span>Ghost Protocol: Online</span></div>
+                    </div>
+                </div>
+                <div class="flex flex-col justify-end space-y-6">
+                    <div class="w-full">
+                        <div class="flex justify-between items-center bg-black px-3 py-1 border-b border-purple-900 text-xs text-purple-700 font-mono">
+                            <span>root@spanel:/#</span>
+                        </div>
+                        <div class="terminal-window p-4 font-mono text-purple-500 text-sm" id="terminal-content"></div>
+                    </div>
+                    <div class="text-center">
+                        <button id="finalDownloadBtn" onclick="executeDownload()" class="cyber-btn w-full py-4 text-xl group">
+                            <span class="group-hover:hidden"><i class="fas fa-link mr-2"></i> EXECUTE DEPLOYMENT</span>
+                            <span class="hidden group-hover:inline"><i class="fas fa-external-link-alt mr-2"></i> REDIRECTING...</span>
+                        </button>
+                        <div class="mt-2 text-xs text-gray-500 flex justify-between px-2 font-mono">
+                            <span>LINK: STABLE</span><span>ENCRYPTION: ON</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE & REALTIME LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"; 
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"; 
+        import { getFirestore, doc, setDoc, onSnapshot, collection, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"; 
+        
+        const firebaseConfig = JSON.parse(__firebase_config); 
+        
+        const app = initializeApp(firebaseConfig); 
+        const auth = getAuth(app); 
+        const db = getFirestore(app); 
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id'; 
+        
+        async function initRealtimeStats() { 
+            try { 
+                await signInAnonymously(auth); 
+                const userId = auth.currentUser.uid; 
+                const mySessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'live_sessions', userId); 
+                
+                const sendHeartbeat = async () => { 
+                    await setDoc(mySessionRef, { 
+                        timestamp: Date.now(), 
+                        device: /Mobi|Android/i.test(navigator.userAgent) ? 'mobile' : 'desktop' 
+                    }); 
+                }; 
+                
+                sendHeartbeat(); 
+                setInterval(sendHeartbeat, 10000); 
+                
+                const sessionsRef = collection(db, 'artifacts', appId, 'public', 'data', 'live_sessions'); 
+                onSnapshot(sessionsRef, (snapshot) => { 
+                    const now = Date.now(); 
+                    let activeCount = 0; 
+                    snapshot.forEach((doc) => { 
+                        const data = doc.data(); 
+                        if (now - data.timestamp < 20000) {
+                            activeCount++; 
+                        } else if (now - data.timestamp > 60000) {
+                            deleteDoc(doc.ref).catch(() => {}); 
+                        }
+                    }); 
+                    const liveCountEl = document.getElementById('live-count'); 
+                    if (liveCountEl) { 
+                        liveCountEl.innerText = activeCount; 
+                        liveCountEl.classList.add('text-neon'); 
+                        setTimeout(() => liveCountEl.classList.remove('text-neon'), 500); 
+                    } 
+                }); 
+            } catch (error) { 
+                console.error("FB Error:", error); 
+            } 
+        } 
+        
+        initRealtimeStats();
+    </script>
+
+    <script>
+        const DOWNLOAD_URL = "https://astriidybg.github.io/Spanel2/";
+        const DISCORD_URL = "https://discord.gg/MpcyR24e";
+        let terminalTimeout;
+
+        function enterSystem() {
+            const screen = document.getElementById('welcome-screen');
+            playUiSound();
+            screen.classList.add('hidden-screen');
+            
+            const bgMusic = document.getElementById('background-music');
+            const volumeControl = document.getElementById('volume-control');
+            
+            bgMusic.volume = 0.4;
+            bgMusic.play().catch(error => console.error("Audio autoplay was prevented.", error));
+            
+            volumeControl.classList.add('visible');
+        }
+
+        function checkMobile() {
+            if (window.innerWidth <= 768) {
+                const toast = document.getElementById('mobile-toast');
+                toast.classList.remove('hidden');
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 4000);
+            }
+        }
+        window.addEventListener('load', checkMobile);
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const volumeControl = document.getElementById('volume-control');
+            const bgMusic = document.getElementById('background-music');
+            const icon = volumeControl.querySelector('i');
+
+            volumeControl.addEventListener('click', () => {
+                bgMusic.muted = !bgMusic.muted;
+                if (bgMusic.muted) {
+                    icon.className = 'fas fa-volume-mute';
+                } else {
+                    icon.className = 'fas fa-volume-up';
+                }
+            });
+        });
+
+
+        function initTotalVisits() {
+            let visits = localStorage.getItem('spanel_total_visits');
+            if (!visits) visits = 14205;
+            else visits = parseInt(visits) + 1;
+            localStorage.setItem('spanel_total_visits', visits);
+            document.getElementById('total-visits').innerText = visits.toLocaleString();
+        }
+        window.addEventListener('load', initTotalVisits);
+
+        const audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+
+        function playUiSound() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playBeep() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'square';
+            oscillator.frequency.setValueAtTime(1000, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(500, audioCtx.currentTime + 0.05);
+            gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.05);
+        }
+
+        document.addEventListener('click', function(e) {
+            const target = e.target.closest('button, a, .cyber-btn, .nav-link, .feature-card, .installer-tab, .playlist-item, .music-btn, .fa-times, .fa-chevron-down, .fa-chevron-up, input[type="range"], .modal-close');
+            if (target) {
+                playUiSound();
+            }
+        });
+
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, animationMode = 'particles';
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            if(animationMode === 'matrix'){
+                 initMatrix();
+            }
+        }
+        window.addEventListener('resize', resize);
+        
+        const particles = [];
+        resize(); // Call resize to set width/height before creating particles
+        for (let i = 0; i < 60; i++) particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5),
+            vy: (Math.random() - 0.5),
+            size: Math.random() * 2 + 1,
+            alpha: Math.random() * 0.5 + 0.1
+        });
+        
+        const katakana = '010101SPANEL';
+        const fontSize = 14;
+        let columns;
+        const drops = [];
+
+        function initMatrix() {
+            columns = Math.floor(width / fontSize);
+            for (let x = 0; x < columns; x++) drops[x] = 1;
+        }
+
+        function animate() {
+            if (animationMode === 'particles') {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > width) p.x = Math.random() * width;
+                    if (p.y < 0 || p.y > height) p.y = Math.random() * height;
+                    
+                    ctx.fillStyle = `rgba(153, 51, 255, ${p.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.strokeStyle = `rgba(153, 51, 255, 0.05)`;
+                ctx.beginPath();
+                particles.forEach((p, i) => {
+                    particles.slice(i + 1).forEach(p2 => {
+                        const d = Math.hypot(p.x - p2.x, p.y - p2.y);
+                        if (d < 100) {
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                        }
+                    });
+                });
+                ctx.stroke();
+            } else { // Matrix mode
+                ctx.fillStyle = 'rgba(10, 1, 15, 0.05)';
+                ctx.fillRect(0, 0, width, height);
+                ctx.fillStyle = 'var(--primary)';
+                ctx.font = fontSize + 'px monospace';
+                for (let i = 0; i < drops.length; i++) {
+                    ctx.fillText(katakana.charAt(Math.floor(Math.random() * katakana.length)), i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        
+        animate(); // Start animation loop
+
+        function openDiscord() {
+            window.open(DISCORD_URL, '_blank');
+        }
+
+        const navData = {
+            modules: {
+                title: "CORE MODULES",
+                id: "0xMOD-LIST",
+                icon: "fa-cubes",
+                desc: "List of active kernel modules.",
+                content: [{
+                    name: "CORE_KERNEL",
+                    tag: "RUNNING"
+                }, {
+                    name: "LUA_BRIDGE",
+                    tag: "ACTIVE"
+                }]
+            },
+            docs: {
+                title: "DOCUMENTATION",
+                id: "0xDOC-V2",
+                icon: "fa-book",
+                desc: "Technical reference.",
+                content: [{
+                    name: "API Reference v2.5",
+                    tag: "PDF"
+                }]
+            },
+            security: {
+                title: "SECURITY STATUS",
+                id: "0xSEC-CHK",
+                icon: "fa-lock",
+                desc: "Security analysis.",
+                content: [{
+                    name: "VAC Status",
+                    tag: "UNDETECTED"
+                }]
+            },
+            patches: {
+                title: "SYSTEM PATCHES",
+                id: "0xPTCH-LOG",
+                icon: "fa-code-branch",
+                desc: "Recent kernel hotfixes.",
+                content: [{
+                    name: "v3.5.1 - MemLeak Fix",
+                    tag: "APPLIED"
+                }]
+            },
+            settings: {
+                title: "SYSTEM SETTINGS",
+                id: "0xCFG-USER",
+                icon: "fa-cogs",
+                desc: "Configure parameters.",
+                content: [{
+                    name: "Auto-Inject",
+                    tag: "ON"
+                }]
+            }
+        };
+        const featureData = {
+            guard: {
+                title: "Aegis Sentinel",
+                id: "0xG1-PROTECT",
+                icon: "fa-shield-alt",
+                desc: "The System Guard module...",
+                stats: [{
+                    name: "INTEGRITY",
+                    val: "100%"
+                }]
+            },
+            inject: {
+                title: "Synapse Injector",
+                id: "0xINJ-LIVE",
+                icon: "fa-microchip",
+                desc: "Utilizing a hot-swapping...",
+                stats: [{
+                    name: "SPEED",
+                    val: "15ms"
+                }]
+            },
+            bypass: {
+                title: "Ghost Protocol",
+                id: "0xBP-FUTURE",
+                icon: "fa-ghost",
+                desc: "A proprietary algorithm...",
+                stats: [{
+                    name: "STABILITY",
+                    val: "STABLE"
+                }]
+            }
+        };
+
+        function openModal(data, type) {
+            document.getElementById('u-modal-title').innerText = data.title;
+            document.getElementById('u-modal-id').innerText = data.id;
+            document.getElementById('u-modal-desc').innerText = data.desc;
+            document.getElementById('u-modal-icon').className = `fas ${data.icon} text-3xl text-purple-500`;
+            const body = document.getElementById('u-modal-body');
+            body.innerHTML = '';
+            if (type === 'list') {
+                data.content.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'modal-list-item';
+                    div.innerHTML = `<span class="text-gray-300">${item.name}</span><span class="modal-tag ${item.tag}">${item.tag}</span>`;
+                    body.appendChild(div);
+                });
+            } else {
+                data.stats.forEach(item => {
+                    const div = document.createElement('div');
+                    div.innerHTML = `<div class="flex justify-between text-gray-400 mb-1"><span>${item.name}</span><span class="text-white">${item.val}</span></div><div class="stat-bar"><div class="stat-fill" style="width: 100%"></div></div>`;
+                    body.appendChild(div);
+                });
+            }
+            document.getElementById('universal-modal').classList.add('active');
+        }
+
+        function openNavModal(key) {
+            openModal(navData[key], 'list');
+        }
+
+        function showFeature(key) {
+            openModal(featureData[key], 'stats');
+        }
+
+        function closeUniversalModal(e) {
+            if (e && e.target !== document.getElementById('universal-modal')) return;
+            document.getElementById('universal-modal').classList.remove('active');
+        }
+
+        function triggerInstaller() {
+            const landing = document.getElementById('landing-view');
+            const installer = document.getElementById('installer-view');
+            const loader = document.getElementById('loading-overlay');
+            landing.style.opacity = "0";
+            setTimeout(() => {
+                landing.style.display = "none";
+                loader.style.display = "flex";
+                initMatrix();
+                animationMode = 'matrix';
+                setTimeout(() => {
+                    loader.style.display = "none";
+                    installer.style.display = "flex";
+                    setTimeout(() => {
+                        installer.style.opacity = "1";
+                        startTerminal();
+                    }, 50);
+                }, 2000);
+            }, 500);
+        }
+
+        function returnToHome() {
+            if (terminalTimeout) clearTimeout(terminalTimeout);
+
+            const landing = document.getElementById('landing-view');
+            const installer = document.getElementById('installer-view');
+            installer.style.opacity = "0";
+            setTimeout(() => {
+                installer.style.display = "none";
+                landing.style.display = "flex";
+                animationMode = 'particles';
+                setTimeout(() => landing.style.opacity = "1", 50);
+            }, 500);
+        }
+
+        const terminalContent = document.getElementById('terminal-content');
+        const logs = [
+"[BOOT] INITIALIZING VERIFICATION...",
+"[AUTH] CHECKING ADMIN PRIVILEGES...",
+"[SEC] Aegis Sentinel Monitoring.",
+"[SCAN] User profile under analysis...",
+"[SYS] Permission matrix loaded.",
+"[NET] Identity validation in progress...",
+"[STATUS] No interference detected.",
+"[READY] Awaiting authorization..."
+        ];
+
+        function startTerminal() {
+            if (terminalTimeout) clearTimeout(terminalTimeout);
+            terminalContent.innerHTML = "";
+            let logIndex = 0;
+            let charIndex = 0;
+
+            function typeLog() {
+                if (logIndex < logs.length) {
+                    const currentLog = logs[logIndex];
+                    if (charIndex === 0) {
+                        const line = document.createElement('div');
+                        line.id = `log-${logIndex}`;
+                        line.className = 'mb-1';
+                        if (currentLog.includes("OK") || currentLog.includes("Active")) line.className += " text-purple-400";
+                        else if (currentLog.includes("[BOOT]")) line.className += " text-white";
+                        else if (currentLog.includes("[AUTH]")) line.className += " text-orange-500";
+                        terminalContent.appendChild(line);
+                    }
+                    if (charIndex < currentLog.length) {
+                        document.getElementById(`log-${logIndex}`).innerHTML = currentLog.substring(0, charIndex + 1) + '█';
+                        charIndex++;
+                        playBeep();
+                        terminalTimeout = setTimeout(typeLog, 30);
+                    } else {
+                        document.getElementById(`log-${logIndex}`).innerHTML = currentLog;
+                        charIndex = 0;
+                        logIndex++;
+                        terminalContent.scrollTop = terminalContent.scrollHeight;
+                        terminalTimeout = setTimeout(typeLog, 300);
+                    }
+                }
+            }
+            typeLog();
+        }
+
+        function executeDownload() {
+            const btn = document.getElementById('finalDownloadBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-cog fa-spin mr-2"></i> INITIATING REDIRECT...';
+            btn.style.color = '#fff';
+            btn.style.boxShadow = '0 0 30px var(--primary)';
+            setTimeout(() => {
+                window.open(DOWNLOAD_URL, '_blank');
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.color = '';
+                    btn.style.boxShadow = '';
+                }, 1000);
+            }, 800);
+        }
+
+    </script>
+</body>
+
+</html>
